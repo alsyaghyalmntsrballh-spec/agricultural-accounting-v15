@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#073324"><title>فريق الإنقاذ الزراعي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#123528;font-family:Tahoma,Arial,sans-serif}header{background:linear-gradient(135deg,#062e22,#0e6245);color:white;padding:28px 20px 24px;border-bottom:4px solid #d4af37}header h1{font-size:21px;margin:0 0 8px}header p{font-size:12px;line-height:1.8;margin:0;color:#e5efe9}main{max-width:520px;margin:20px auto;padding:0 15px}.card{background:white;border-radius:18px;padding:18px;box-shadow:0 7px 24px #102d2012;margin-bottom:14px}label{display:block;font-weight:bold;font-size:13px;margin:10px 0 7px}input{width:100%;padding:14px;border:1px solid #cbd5d1;border-radius:11px;font-size:17px;direction:ltr;text-align:center;letter-spacing:2px}button{width:100%;border:0;border-radius:12px;background:#0c6548;color:white;padding:14px;font-weight:bold;font-size:15px;margin-top:13px}.code{font-size:32px;letter-spacing:5px;text-align:center;direction:ltr;font-weight:900;color:#0c6548;background:#edf6f0;border:1px dashed #b4d2c0;border-radius:12px;padding:18px;margin-top:14px;display:none}.hint{font-size:12px;line-height:1.8;color:#53665c}.warn{background:#fff5df;border-right:4px solid #d4a72c;padding:11px;border-radius:8px;font-size:11px;line-height:1.8;color:#6b4c0d}.copy{background:#d4af37;color:#13291f}footer{text-align:center;color:#66756e;font-size:10px;padding:12px}
+</style></head><body>
+<header><h1>🛡️ فريق الإنقاذ – النظام الزراعي</h1><p>أداة إصدار رمز استعادة لطلب محدد من النظام الزراعي.</p></header>
+<main><section class="card"><h3 style="margin-top:0">إصدار رمز الاستعادة</h3>
+<p class="hint">اطلب من المستخدم رقم طلب الاستعادة الظاهر في شاشة القفل بعد 20 محاولة خاطئة. تحقق من هويته بنفسك عبر التواصل قبل إصدار الرمز.</p>
+<label for="request">رقم طلب الاستعادة</label><input id="request" maxlength="12" autocomplete="off" placeholder="مثال: 1A2B3C4D5E6F">
+<p class="hint" id="autoHint">ألصق رقم الطلب كاملًا (12 خانة)، وسيظهر رمز الاستعادة تلقائيًا.</p><div id="result" class="code"></div><button id="copy" class="copy" style="display:none">نسخ الرمز</button><p id="status" class="hint"></p></section>
+<section class="card"><div class="warn"><b>تنبيه أمني:</b> هذه نسخة أولية تعمل دون إنترنت، ومفتاح التوقيع موجود داخل ملفات التطبيقين. لا تعتمدها لحماية بيانات إنتاجية حساسة قبل نقل المفتاح الخاص إلى تخزين أندرويد آمن (Android Keystore) وإجراء مراجعة أمنية. لا تصدر رمزًا قبل التحقق من هوية صاحب الطلب.</div></section></main><footer>الإصدار الأولي 1.0 – يعمل دون اتصال بعد التثبيت</footer>
+<script>
+const SECRET='AF-RESCUE-V14-10-13-CHANGE-THIS-KEY-7f4c9d2a';
+async function makeCode(id){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,enc.encode('AGRI-RESCUE|'+id.toUpperCase()));const b=new Uint8Array(sig);let v=0;for(let i=0;i<4;i++)v=(v*256+b[i])%100000000;return String(v).padStart(8,'0');}
+
+const requestInput=document.getElementById('request');
+let generationToken=0;
+async function generateAutomatically(){
+ const id=requestInput.value.trim().toUpperCase();
+ const status=document.getElementById('status');
+ const out=document.getElementById('result');
+ const copy=document.getElementById('copy');
+ const token=++generationToken;
+ if(!id){out.style.display='none';copy.style.display='none';status.textContent='ألصق رقم طلب الاستعادة هنا.';return;}
+ if(!/^[A-F0-9]{12}$/.test(id)){
+  out.style.display='none';copy.style.display='none';
+  status.textContent='اكتمل الإدخال جزئيًا. أدخل رقم الطلب كاملًا من 12 خانة ليُولّد الرمز تلقائيًا.';
+  return;
+ }
+ status.textContent='جارٍ توليد رمز الاستعادة…';
+ out.style.display='none';copy.style.display='none';
+ try{
+  const code=await makeCode(id);
+  if(token!==generationToken || requestInput.value.trim().toUpperCase()!==id)return;
+  out.textContent=code;out.style.display='block';copy.style.display='block';
+  status.textContent='تم توليد الرمز تلقائيًا. انسخه وأرسله للمستخدم بعد التحقق من هويته.';
+ }catch(e){
+  if(token===generationToken)status.textContent='تعذر توليد الرمز على هذا الجهاز.';
+ }
+}
+requestInput.addEventListener('input',generateAutomatically);
+requestInput.addEventListener('paste',()=>setTimeout(generateAutomatically,0));
+document.getElementById('copy').addEventListener('click',async()=>{const code=document.getElementById('result').textContent;try{await navigator.clipboard.writeText(code);document.getElementById('status').textContent='تم نسخ الرمز.';}catch(e){document.getElementById('status').textContent='حدد الرمز وانسخه يدويًا.';}});
+</script></body></html>

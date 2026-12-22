@@ -1,0 +1,26 @@
+{
+  "name": "agricultural-accounting-android-local",
+  "version": "14.10.14",
+  "private": true,
+  "description": "Offline Android wrapper for Agricultural Accounting System v14.10.13 with rescue recovery and biometric lock",
+  "scripts": {
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build:debug": "cd android && gradlew assembleDebug",
+    "android:build:release": "cd android && gradlew assembleRelease",
+    "android:bundle:release": "cd android && gradlew bundleRelease",
+    "android:prepare": "python3 scripts/prepare-android.py",
+    "validate": "python3 scripts/validate-package.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.3",
+    "@capgo/capacitor-native-biometric": "^7.0.0",
+    "@capgo/capacitor-printer": "^7.0.14"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
